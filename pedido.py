@@ -1,5 +1,6 @@
 from decimal import Decimal
 
+from item_individual import ItemIndividual
 from item_combo import ItemCombo
 from item_pacote import ItemPacote
 
@@ -9,6 +10,9 @@ class Pedido:
         if not isinstance(observacao, str):
             raise ValueError("A observação deve ser um texto")
         self.observacao = observacao.strip()
+        self._individuais = []
+        self._variacoes_reservadas = {}
+        self._retornos_individuais = []
         self._itens_combo = []
         self._itens_pacote = []
         self._situacao = "rascunho"
@@ -56,7 +60,17 @@ class Pedido:
     def listar_pacotes(self):
         return list(self._itens_pacote)
 
+    def adicionar_individual(self, item):
+        self._verificar_rascunho()
+        if not isinstance(item, ItemIndividual):
+            raise ValueError("Informe um item individual válido")
+        self._individuais.append(item)
+
+    def listar_individuais(self):
+        return list(self._individuais)
+
     def calcular_total(self):
         total_combos = sum((item.preco_combo for item in self._itens_combo), Decimal("0.00"))
         total_pacotes = sum((item.calcular_subtotal() for item in self._itens_pacote), Decimal("0.00"))
-        return total_combos + total_pacotes
+        total_individuais = sum(item.calcular_subtotal() for item in self._individuais)
+        return total_combos + total_pacotes + total_individuais

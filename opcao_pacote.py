@@ -1,5 +1,4 @@
-from decimal import Decimal, InvalidOperation
-
+from preco import validar_preco
 from produto import Produto
 
 
@@ -7,6 +6,8 @@ class OpcaoPacote:
     def __init__(self, produto, quantidade, preco):
         if not isinstance(produto, Produto):
             raise ValueError("O pacote deve estar vinculado a um produto")
+        if not produto.para_fritura:
+            raise ValueError("Escolha um produto para fritura")
         self._produto = produto
         self.quantidade = quantidade
         self.preco = preco
@@ -32,15 +33,7 @@ class OpcaoPacote:
 
     @preco.setter
     def preco(self, novo_preco):
-        try:
-            preco = Decimal(str(novo_preco))
-        except (InvalidOperation, ValueError):
-            raise ValueError("O preço deve ser um número válido")
-        if not preco.is_finite() or preco < 0:
-            raise ValueError("O preço deve ser um número válido e não negativo")
-        if preco.as_tuple().exponent < -2:
-            raise ValueError("O preço deve ter no máximo duas casas decimais")
-        self._preco = preco
+        self._preco = validar_preco(novo_preco)
 
     @property
     def ativo(self):

@@ -1,13 +1,23 @@
+from categoria_service import CategoriaService
 from produto import Produto
 
 
 class ProdutoService:
-    def __init__(self):
+    def __init__(self, categorias=None):
+        self.categorias = categorias if categorias is not None else CategoriaService()
+        self._categoria_padrao = None
+        if categorias is None:
+            self._categoria_padrao = self.categorias.cadastrar("Salgadinhos")
         self.produtos = {}
         self._proximo_codigo = 1
 
-    def cadastrar(self, nome, descricao=""):
-        produto = Produto(nome, descricao)
+    def cadastrar(self, nome, descricao="", codigo_categoria=None, para_fritura=None):
+        if codigo_categoria is None:
+            codigo_categoria = self._categoria_padrao
+            if para_fritura is None:
+                para_fritura = True
+        categoria = self.categorias.buscar(codigo_categoria)
+        produto = Produto(nome, descricao, categoria, para_fritura)
         if self.nome_ja_existe(produto.nome):
             raise ValueError("Nome de produto já cadastrado")
 
@@ -23,6 +33,11 @@ class ProdutoService:
 
     def listar(self):
         return list(self.produtos.items())
+
+    def listar_por_categoria(self, codigo_categoria):
+        categoria = self.categorias.buscar(codigo_categoria)
+        return [(codigo, produto) for codigo, produto in self.listar()
+                if produto.categoria is categoria]
 
     def alterar_nome(self, codigo, novo_nome):
         produto = self.buscar(codigo)

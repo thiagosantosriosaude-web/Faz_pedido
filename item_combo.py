@@ -17,7 +17,9 @@ class ItemCombo:
     def adicionar_produto(self, produto, quantidade):
         if not isinstance(produto, Produto):
             raise ValueError("Informe um produto válido")
-        if not produto.ativo:
+        if not produto.para_fritura:
+            raise ValueError("Somente produtos para fritura podem compor o combo")
+        if not produto.disponivel_para_venda:
             raise ValueError("O produto está desativado")
         if type(quantidade) is not int or quantidade <= 0:
             raise ValueError("A quantidade deve ser um número inteiro maior que zero")

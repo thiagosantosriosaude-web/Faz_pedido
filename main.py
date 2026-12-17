@@ -1,3 +1,5 @@
+from categoria_service import CategoriaService
+from item_individual import ItemIndividual
 from combo_service import ComboService
 from estoque_service import EstoqueService
 from item_combo import ItemCombo
@@ -43,31 +45,121 @@ def executar_menu(titulo, opcoes):
 
 class Aplicacao:
     def __init__(self):
-        self.produtos = ProdutoService()
+        self.categorias = CategoriaService()
+        self.produtos = ProdutoService(self.categorias)
         self.pacotes = OpcaoPacoteService(self.produtos)
         self.combos = ComboService()
         self.estoque = EstoqueService(self.pacotes)
+        self.variacoes = self.estoque.variacoes
         self.pedidos = PedidoService(self.estoque)
         self.pedidos_enviados = {}
+
+    def cadastrar_categoria(self):
+        codigo = self.categorias.cadastrar(input("Nome: "), input("Descrição (opcional): "))
+        print(f"Categoria cadastrada. Código: {codigo}")
+
+    def listar_categorias(self):
+        if not self.categorias.listar():
+            print("Nenhuma categoria cadastrada.")
+        for codigo, categoria in self.categorias.listar():
+            print(f"{codigo} - {categoria.nome} | {situacao(categoria.ativo)} | {categoria.descricao}")
+
+    def escolher_categoria(self):
+        if not any(c.ativo for _, c in self.categorias.listar()):
+            raise ValueError("Cadastre ou ative uma categoria na opção 10 de Cadastros.")
+        self.listar_categorias()
+        codigo = numero("Código da categoria: ")
+        if not self.categorias.buscar(codigo).ativo:
+            raise ValueError("Escolha uma categoria ativa")
+        return codigo
+
+    def alterar_categoria(self):
+        self.listar_categorias()
+        codigo = numero("Código da categoria: ")
+        categoria = self.categorias.buscar(codigo)
+        escolha = input("1 - Nome | 2 - Descrição | 3 - Ativar | 4 - Desativar: ").strip()
+        if escolha == "1":
+            self.categorias.alterar_nome(codigo, input("Novo nome: "))
+        elif escolha == "2":
+            categoria.descricao = input("Descrição: ")
+        elif escolha == "3":
+            categoria.ativar()
+        elif escolha == "4":
+            categoria.desativar()
+            print("Os produtos dessa categoria saíram do cardápio.")
+        else:
+            raise ValueError("Opção inválida.")
+        print("Categoria atualizada.")
+
+    def menu_categorias(self):
+        executar_menu("Categorias", {
+            "1": ("Cadastrar categoria", self.cadastrar_categoria),
+            "2": ("Listar categorias", self.listar_categorias),
+            "3": ("Alterar ou ativar/desativar categoria", self.alterar_categoria),
+        })
+
+    def cadastrar_variacao(self):
+        self.listar_produtos()
+        codigo = numero("Código do produto de venda individual: ")
+        tamanho = input("Tamanho ou apresentação (ex.: 350 ml, unidade): ")
+        opcao = self.variacoes.cadastrar(codigo, tamanho, dinheiro("Preço: R$ "))
+        print(f"Variação cadastrada. Código: {opcao}")
+
+    def listar_variacoes(self, cardapio=False, categoria=None):
+        if not self.variacoes.listar() and not cardapio:
+            print("Nenhuma variação cadastrada.")
+        for codigo, opcao in self.variacoes.listar():
+            if categoria is not None and opcao.produto.categoria is not categoria:
+                continue
+            if cardapio and not opcao.disponivel_para_venda:
+                continue
+            saldo = self.estoque.disponivel_variacao(codigo)
+            print(f"{codigo} - {opcao.produto.nome} ({opcao.tamanho}) | R$ {opcao.preco:.2f} | "
+                  f"disponível: {saldo or 'indisponível'} | {situacao(opcao.ativo)}")
+
+    def alterar_variacao(self):
+        self.listar_variacoes()
+        opcao = self.variacoes.buscar(numero("Código da variação: "))
+        escolha = input("1 - Preço | 2 - Ativar | 3 - Desativar: ").strip()
+        if escolha == "1":
+            opcao.preco = dinheiro("Novo preço: R$ ")
+        elif escolha in ("2", "3"):
+            opcao.ativo = escolha == "2"
+        else:
+            raise ValueError("Opção inválida.")
+        print("Variação atualizada.")
+
+    def menu_variacoes(self):
+        executar_menu("Variações de venda individual", {
+            "1": ("Cadastrar variação", self.cadastrar_variacao),
+            "2": ("Listar variações", self.listar_variacoes),
+            "3": ("Alterar preço ou ativar/desativar", self.alterar_variacao),
+        })
 
     def listar_produtos(self):
         itens = self.produtos.listar()
         if not itens:
             print("Nenhum produto cadastrado.")
         for codigo, produto in itens:
-            print(f"{codigo} - {produto.nome} | {situacao(produto.ativo)} | {produto.descricao}")
+            tipo = "pacotes e fritura" if produto.para_fritura else "venda individual"
+            print(f"{codigo} - {produto.nome} | {produto.categoria.nome} | {tipo} | "
+                  f"{situacao(produto.ativo)} | {produto.descricao}")
 
     def cadastrar_produto(self):
+        categoria = self.escolher_categoria()
+        tipo = input("1 - Pacotes e fritura | 2 - Venda individual: ").strip()
+        if tipo not in ("1", "2"):
+            raise ValueError("Forma de venda inválida")
         nome = input("Nome: ")
         descricao = input("Descrição (opcional): ")
-        codigo = self.produtos.cadastrar(nome, descricao)
+        codigo = self.produtos.cadastrar(nome, descricao, categoria, para_fritura=tipo == "1")
         print(f"Produto cadastrado. Código: {codigo}")
 
     def alterar_produto(self):
         self.listar_produtos()
         codigo = numero("Código do produto: ")
         produto = self.produtos.buscar(codigo)
-        print("1 - Alterar nome | 2 - Alterar descrição | 3 - Ativar | 4 - Desativar")
+        print("1 - Alterar nome | 2 - Alterar descrição | 3 - Ativar | 4 - Desativar | 5 - Categoria")
         escolha = input("Escolha: ").strip()
         if escolha == "1":
             self.produtos.alterar_nome(codigo, input("Novo nome: "))
@@ -77,16 +169,20 @@ class Aplicacao:
             produto.ativar()
         elif escolha == "4":
             produto.desativar()
+        elif escolha == "5":
+            produto.categoria = self.categorias.buscar(self.escolher_categoria())
         else:
             raise ValueError("Opção inválida.")
         print("Produto atualizado.")
 
-    def listar_pacotes(self, cardapio=False):
+    def listar_pacotes(self, cardapio=False, categoria=None):
         itens = self.pacotes.listar()
-        if not itens:
+        if not itens and not cardapio:
             print("Nenhuma opção de pacote cadastrada.")
         for codigo, opcao in itens:
-            if cardapio and (not opcao.ativo or not opcao.produto.ativo):
+            if categoria is not None and opcao.produto.categoria is not categoria:
+                continue
+            if cardapio and (not opcao.ativo or not opcao.produto.disponivel_para_venda):
                 continue
             disponiveis = self.estoque.consultar_pacotes_disponiveis(codigo)
             disponibilidade = str(disponiveis) if disponiveis else "indisponível"
@@ -125,7 +221,7 @@ class Aplicacao:
                 continue
             total_disponivel = sum(
                 self.estoque.consultar_unidades_disponiveis(codigo_produto)
-                for codigo_produto, produto in self.produtos.listar() if produto.ativo
+                for codigo_produto, produto in self.produtos.listar() if produto.para_fritura and produto.disponivel_para_venda
             )
             disponibilidade = "disponível" if total_disponivel >= combo.quantidade else "indisponível"
             print(f"{codigo} - {combo.nome} | {combo.quantidade} unidades | "
@@ -169,9 +265,24 @@ class Aplicacao:
                   f"disponível {self.estoque.consultar_pacotes_disponiveis(codigo)}")
         print("\nUnidades para fritura:")
         for codigo, produto in self.produtos.listar():
+            if not produto.para_fritura:
+                continue
             print(f"{codigo} - {produto.nome}: físico {self.estoque.consultar_unidades_fritura(codigo)}, "
                   f"reservado {self.estoque.consultar_unidades_reservadas(codigo)}, "
                   f"disponível {self.estoque.consultar_unidades_disponiveis(codigo)}")
+
+        print("\nVenda individual:")
+        for codigo, opcao in self.variacoes.listar():
+            print(f"{codigo} - {opcao.produto.nome} ({opcao.tamanho}): "
+                  f"físico {self.estoque.consultar_variacao(codigo)}, "
+                  f"reservado {self.estoque.consultar_reserva_variacao(codigo)}, "
+                  f"disponível {self.estoque.disponivel_variacao(codigo)}")
+
+    def entrada_individual(self):
+        self.listar_variacoes()
+        codigo = numero("Código da variação: ")
+        saldo = self.estoque.entrada_variacao(codigo, numero("Unidades recebidas: "))
+        print(f"Novo saldo: {saldo}")
 
     def entrada(self):
         self.listar_pacotes()
@@ -185,16 +296,19 @@ class Aplicacao:
         print("Pacote aberto; unidades adicionadas ao estoque para fritura.")
 
     def ajustar(self):
-        print("1 - Pacotes | 2 - Unidades para fritura")
+        print("1 - Pacotes | 2 - Unidades para fritura | 3 - Venda individual")
         tipo = input("Escolha: ").strip()
-        if tipo not in ("1", "2"):
+        if tipo not in ("1", "2", "3"):
             raise ValueError("Opção inválida.")
         self.consultar_estoque()
-        codigo = numero("Código da opção de pacote: " if tipo == "1" else "Código do produto: ")
+        rotulos = {"1": "da opção de pacote", "2": "do produto", "3": "da variação"}
+        codigo = numero(f"Código {rotulos[tipo]}: ")
         quantidade = numero("Ajuste (positivo para entrada, negativo para saída): ")
         motivo = input("Motivo: ")
         if tipo == "1":
             saldo = self.estoque.ajustar_pacotes(codigo, quantidade, motivo)
+        elif tipo == "3":
+            saldo = self.estoque.ajustar_variacao(codigo, quantidade, motivo)
         else:
             saldo = self.estoque.ajustar_unidades_fritura(codigo, quantidade, motivo)
         print(f"Novo saldo físico: {saldo}")
@@ -211,19 +325,24 @@ class Aplicacao:
     def cardapio(self):
         print("\nCombos:")
         self.listar_combos(cardapio=True)
-        print("\nProdutos para fritura:")
-        for codigo, produto in self.produtos.listar():
-            if produto.ativo:
-                quantidade = self.estoque.consultar_unidades_disponiveis(codigo)
-                detalhe = str(quantidade) if quantidade else "indisponível"
-                print(f"{codigo} - {produto.nome} | disponível: {detalhe}")
-        print("\nPacotes congelados:")
-        self.listar_pacotes(cardapio=True)
+        for codigo, categoria in self.categorias.listar():
+            if not categoria.ativo:
+                continue
+            produtos = self.produtos.listar_por_categoria(codigo)
+            if not any(produto.ativo for _, produto in produtos):
+                continue
+            print(f"\n=== {categoria.nome} ===")
+            for codigo_produto, produto in produtos:
+                if produto.ativo and produto.para_fritura:
+                    saldo = self.estoque.consultar_unidades_disponiveis(codigo_produto)
+                    print(f"Para combos: {produto.nome} | disponível: {saldo or 'indisponível'}")
+            self.listar_pacotes(cardapio=True, categoria=categoria)
+            self.listar_variacoes(cardapio=True, categoria=categoria)
 
     def novo_pedido(self):
         pedido = Pedido(input("Observação do pedido (opcional): "))
         while True:
-            print("\n1 - Adicionar combo | 2 - Adicionar pacote | 3 - Ver pedido | 4 - Enviar | 0 - Desistir")
+            print("\n1 - Adicionar combo | 2 - Adicionar pacote | 3 - Ver pedido | 4 - Enviar | 5 - Adicionar individual | 0 - Desistir")
             escolha = input("Escolha: ").strip()
             try:
                 if escolha == "0":
@@ -245,6 +364,11 @@ class Aplicacao:
                     opcao = self.pacotes.buscar(numero("Código da opção de pacote: "))
                     pedido.adicionar_pacote(ItemPacote(opcao, numero("Quantidade de pacotes: ")))
                     print("Pacote adicionado.")
+                elif escolha == "5":
+                    self.listar_variacoes(cardapio=True)
+                    opcao = self.variacoes.buscar(numero("Código da variação: "))
+                    pedido.adicionar_individual(ItemIndividual(opcao, numero("Quantidade: ")))
+                    print("Item individual adicionado.")
                 elif escolha == "3":
                     self.mostrar_pedido(pedido)
                 elif escolha == "4":
@@ -259,7 +383,7 @@ class Aplicacao:
 
     def cardapio_produtos(self):
         for codigo, produto in self.produtos.listar():
-            if produto.ativo:
+            if produto.para_fritura and produto.disponivel_para_venda:
                 disponivel = self.estoque.consultar_unidades_disponiveis(codigo)
                 print(f"{codigo} - {produto.nome} | disponível: {disponivel}")
 
@@ -274,6 +398,8 @@ class Aplicacao:
         for indice, item in enumerate(pedido.listar_pacotes(), 1):
             print(f"Pacote {indice}: {item.nome_produto}, {item.unidades_por_pacote} un. | "
                   f"{item.quantidade} pacote(s) | R$ {item.calcular_subtotal()}")
+        for indice, item in enumerate(pedido.listar_individuais(), 1):
+            print(f"Individual {indice}: {item.quantidade} x {item.nome} | R$ {item.calcular_subtotal():.2f}")
         print(f"Observação: {pedido.observacao or '-'} | Total: R$ {pedido.calcular_total()}")
 
     def listar_pedidos(self):
@@ -352,7 +478,12 @@ class Aplicacao:
                 resposta = input(f"Devolver pacote {indice + 1} ({item.nome_produto}, {item.quantidade} pacote(s))? [s/N]: ").strip().lower()
                 if resposta == "s":
                     pacotes.append(indice)
-            self.pedidos.cancelar_aceito(pedido, combos_retornar=combos, pacotes_retornar=pacotes)
+            individuais = []
+            for indice, item in enumerate(pedido.listar_individuais()):
+                resposta = input(f"Devolver {item.quantidade} x {item.nome}? [s/N]: ")
+                if resposta.strip().lower() == "s":
+                    individuais.append(indice)
+            self.pedidos.cancelar_aceito(pedido, combos, pacotes, individuais)
         else:
             raise ValueError("Este pedido não pode ser cancelado.")
         print("Pedido cancelado.")
@@ -368,6 +499,8 @@ class Aplicacao:
             "7": ("Cadastrar combo", self.cadastrar_combo),
             "8": ("Listar combos", self.listar_combos),
             "9": ("Alterar ou ativar/desativar combo", self.alterar_combo),
+            "10": ("Categorias", self.menu_categorias),
+            "11": ("Variações de venda individual", self.menu_variacoes),
         })
 
     def menu_estoque(self):
@@ -377,6 +510,7 @@ class Aplicacao:
             "3": ("Abrir pacote", self.abrir),
             "4": ("Ajustar estoque", self.ajustar),
             "5": ("Consultar histórico", self.historico),
+            "6": ("Registrar entrada de venda individual", self.entrada_individual),
         })
 
     def menu_pedidos(self):
@@ -390,7 +524,7 @@ class Aplicacao:
 
     def iniciar(self):
         print("FAZ PEDIDO")
-        print("Escolha as opcoes Abaixo")
+        print("Os dados ficam em memória até você fechar o programa.")
         executar_menu("Menu principal", {
             "1": ("Cadastros", self.menu_cadastros),
             "2": ("Estoque", self.menu_estoque),
