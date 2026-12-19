@@ -11,6 +11,7 @@ env/
 
 # Variáveis de ambiente
 .env
+/backups/
 
 # Editor / IDE
 .vscode/
@@ -18,3 +19,5 @@ env/
 # Anotações locais
 /docs/fluxo-faz-pedido.md
 /docs/revisao-banco.md
+/docs/Guia_Faz_Pedido_Detalhado_Com_Erros_e_Caminhos.pdf
+/docs/verificar-banco.sql
