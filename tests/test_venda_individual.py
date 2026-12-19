@@ -14,9 +14,9 @@ from pedido import Pedido
 
 class TesteVendaIndividual(unittest.TestCase):
     def setUp(self):
-        self.app = Aplicacao()
-        self.estoque = self.app.estoque
+        self.app = Aplicacao(carregar_exemplos=False)
         self.categoria = self.app.categorias.cadastrar("  Bebidas ")
+        self.estoque = self.app.estoque
         self.produto = self.app.produtos.cadastrar("Guaraná", codigo_categoria=self.categoria)
         self.lata = self.app.variacoes.cadastrar(self.produto, "350 ml", "4.90")
         self.garrafa = self.app.variacoes.cadastrar(self.produto, "2 L", "12.00")
@@ -95,17 +95,16 @@ class TesteVendaIndividual(unittest.TestCase):
         self.assertEqual(self.estoque.listar_historico()[-1]["codigo_pedido"], self.pedido.codigo)
 
     def test_menu_da_categoria_ao_aceite(self):
-        app = Aplicacao()
+        app = Aplicacao(carregar_exemplos=False)
         entradas = [
-            "1", "10", "1", "Bebidas", "", "0",
-            "1", "1", "2", "Suco", "",
-            "11", "1", "1", "300 ml", "4,50", "0", "0",
-            "2", "6", "1", "10", "0",
-            "3", "1", "2", "", "5", "1", "2", "3", "4",
+            "3", "4", "1", "Bebidas", "", "0",
+            "1", "1", "1", "2", "Suco", "", "s", "300 ml", "4,50", "0", "0",
+            "2", "2", "2", "1", "10", "0",
+            "1", "1", "", "3", "1", "2", "5",
             "4", "1", "s", "0", "0",
         ]
         with patch("builtins.input", side_effect=entradas), redirect_stdout(StringIO()) as saida:
             app.iniciar()
-        self.assertNotIn("Não foi possível", saida.getvalue())
+        self.assertNotIn("N?o foi poss?vel", saida.getvalue())
         self.assertIn("Total: R$ 9.00", saida.getvalue())
         self.assertEqual(app.estoque.consultar_variacao(1), 8)
