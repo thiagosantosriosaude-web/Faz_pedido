@@ -4,12 +4,12 @@ from decimal import Decimal
 from io import StringIO
 from unittest.mock import patch
 
-from combo import Combo
-from item_combo import ItemCombo
-from item_individual import ItemIndividual
-from item_pacote import ItemPacote
 from main import Aplicacao
-from pedido import Pedido
+from models.combo import Combo
+from models.item_combo import ItemCombo
+from models.item_individual import ItemIndividual
+from models.item_pacote import ItemPacote
+from models.pedido import Pedido
 
 
 class TesteVendaIndividual(unittest.TestCase):

@@ -1,11 +1,11 @@
 import unittest
 
-from estoque_service import EstoqueService
-from item_pacote import ItemPacote
-from opcao_pacote_service import OpcaoPacoteService
-from pedido import Pedido
-from pedido_service import PedidoService
-from produto_service import ProdutoService
+from models.item_pacote import ItemPacote
+from models.pedido import Pedido
+from services.estoque_service import EstoqueService
+from services.opcao_pacote_service import OpcaoPacoteService
+from services.pedido_service import PedidoService
+from services.produto_service import ProdutoService
 
 
 class TesteEnvioPedido(unittest.TestCase):

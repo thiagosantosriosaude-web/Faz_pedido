@@ -1,0 +1,20 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+
+# Ambientes virtuais
+.venv/
+venv/
+env/
+
+# Variáveis de ambiente
+.env
+
+# Editor / IDE
+.vscode/
+
+# Anotações locais
+/docs/fluxo-faz-pedido.md
+/docs/revisao-banco.md

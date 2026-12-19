@@ -1,13 +1,13 @@
 import unittest
 
-from combo import Combo
-from estoque_service import EstoqueService
-from item_combo import ItemCombo
-from item_pacote import ItemPacote
-from opcao_pacote_service import OpcaoPacoteService
-from pedido import Pedido
-from pedido_service import PedidoService
-from produto_service import ProdutoService
+from models.combo import Combo
+from models.item_combo import ItemCombo
+from models.item_pacote import ItemPacote
+from models.pedido import Pedido
+from services.estoque_service import EstoqueService
+from services.opcao_pacote_service import OpcaoPacoteService
+from services.pedido_service import PedidoService
+from services.produto_service import ProdutoService
 
 
 class TestePedidoMisto(unittest.TestCase):
