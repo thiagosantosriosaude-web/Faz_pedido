@@ -4,13 +4,13 @@ Sistema de pedidos e controle de estoque (salgados em pacotes, combos e venda in
 
 ---
 
-## Como rodar a API (1 comando)
+## Como rodar a API (1 comando):
 
 ### Pré-requisitos
 - **Python 3.12+**
 - **MySQL 8+** ligado na máquina
 
-### Se você está baixando pela primeira vez (`git clone`)
+### Se você está baixando pela primeira vez (`git clone`):
 
 ```powershell
 git clone https://github.com/thiagosantosriosaude-web/Faz_pedido
@@ -18,7 +18,7 @@ cd Faz_pedido
 python rodar_api.py
 ```
 
-### Se você já tem o projeto na máquina (`git pull`)
+### Se você já tem o projeto na máquina (`git pull`):
 
 ```powershell
 git pull
@@ -27,7 +27,7 @@ python rodar_api.py
 
 > **Já tem `.venv`, `.env` ou banco criado?** Sem problema: o `rodar_api.py` detecta o que já existe e **não apaga nem sobrescreve nada** — só instala o que faltar e sobe o servidor.
 
-### O que vai acontecer na primeira vez
+### O que vai acontecer na primeira vez:
 
 O script `rodar_api.py` faz tudo automaticamente:
 1. Cria o ambiente virtual `.venv` e instala as dependências da API (`fastapi`, `uvicorn`, `mysql-connector-python`, `python-dotenv`, `httpx`).
@@ -46,7 +46,7 @@ Quando subir, abra no navegador:
 
 ---
 
-## Para quem está fazendo o Frontend
+## Para quem está fazendo o Frontend:
 
 A API roda em `http://127.0.0.1:8000` e já está com **CORS liberado** (`*` por padrão, configurável via `CORS_ORIGINS`), pronta para usar com `fetch()`:
 
@@ -57,7 +57,7 @@ const opcoes = await resposta.json();
 console.log(opcoes);
 ```
 
-### Rotas principais
+### Rotas principais:
 
 | Método | Rota | Finalidade |
 | --- | --- | --- |
@@ -78,7 +78,7 @@ Exemplos completos de JSON de entrada/saída, códigos de erro HTTP e rotas extr
 
 ---
 
-## Problemas comuns
+## Problemas comuns:
 
 - **Erro 2003 (MySQL não responde):** verifique se o serviço do MySQL está iniciado na sua máquina e se `DB_HOST` / `DB_PORT` no `.env` estão certos.
 - **Erro 1045 (usuário ou senha incorretos):** abra o arquivo `.env` na raiz do projeto e corrija `DB_USER` / `DB_PASSWORD` (ou apague o `.env` e rode `python rodar_api.py` novamente).
@@ -86,7 +86,7 @@ Exemplos completos de JSON de entrada/saída, códigos de erro HTTP e rotas extr
 
 ---
 
-## Execução manual (opcional)
+## Execução manual (opcional):
 
 Se preferir configurar passo a passo sem usar `rodar_api.py`:
 
@@ -101,7 +101,7 @@ copy .env.exemplo .env
 
 ---
 
-## Testes automatizados
+## Testes automatizados:
 
 Para rodar toda a suíte de testes (regras de domínio, conexão MySQL, persistência e rotas da API):
 
@@ -111,7 +111,7 @@ Para rodar toda a suíte de testes (regras de domínio, conexão MySQL, persist�
 
 ---
 
-## Estrutura do projeto
+## Estrutura do projeto:
 
 - `api/` — Rotas FastAPI (`main.py`), schemas Pydantic (`schemas.py`) e inicialização do banco (`setup_banco.py`)
 - `models/` — Classes de domínio (`Categoria`, `Produto`, `OpcaoPacote`, `Combo`, `Pedido`, etc.)
