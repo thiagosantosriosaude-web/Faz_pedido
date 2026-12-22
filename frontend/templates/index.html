@@ -1,0 +1,124 @@
+```html
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Faz Pedido | Cardápio</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div class="pt-raiz">
+    <div id="moldura-nav"></div>
+
+    <main>
+        <section class="pt-secao pt-secao--pagina" id="cardapio">
+            <div class="pt-grade">
+                <div class="pt-secao__cab">
+                    <div>
+                        <p class="pt-olho">01 / Nosso cardápio</p>
+                        <h1 class="titulo-1">Faz Pedido</h1>
+                        <p class="corpo">Escolha seus salgados favoritos e monte seu pedido!</p>
+                    </div>
+                </div>
+
+                <div id="filtros" class="pt-filtros" hidden></div>
+                <div id="area-cardapio" class="pt-cardapio" aria-live="polite"></div>
+            </div>
+        </section>
+
+        <section class="pt-secao pt-secao--pagina" id="pedido">
+            <div class="pt-grade">
+                <div class="pt-secao__cab">
+                    <div>
+                        <p class="pt-olho">02 / Finalização</p>
+                        <h2 class="titulo-1">Seu pedido</h2>
+                        <p class="corpo">Confira os itens e informe seus dados.</p>
+                    </div>
+                </div>
+
+                <div id="painel-resumo"></div>
+
+                <form id="form-pedido" class="pt-form-pedido">
+                    <div class="pt-campo" data-campo="nome">
+                        <label class="rotulo" for="nome">Seu nome</label>
+                        <input id="nome" name="nome" class="corpo" required>
+                        <p hidden></p>
+                    </div>
+
+                    <div class="pt-campo" data-campo="telefone">
+                        <label class="rotulo" for="telefone">WhatsApp com DDD</label>
+                        <input id="telefone" name="telefone" type="tel" class="corpo" required>
+                        <p hidden></p>
+                    </div>
+
+                    <fieldset id="seletor-modo">
+                        <legend class="rotulo">Como deseja receber?</legend>
+                        <label>
+                            <input type="radio" name="modo" value="entrega" checked>
+                            Entrega
+                        </label>
+                        <label>
+                            <input type="radio" name="modo" value="retirada">
+                            Retirada na loja
+                        </label>
+                    </fieldset>
+
+                    <div class="pt-campo" data-campo="rua">
+                        <label class="rotulo" for="rua">Rua e número</label>
+                        <input id="rua" name="rua" class="corpo" required>
+                        <p hidden></p>
+                    </div>
+
+                    <div class="pt-campo" data-campo="bairro">
+                        <label class="rotulo" for="bairro">Bairro</label>
+                        <input id="bairro" name="bairro" class="corpo" required>
+                        <p hidden></p>
+                    </div>
+
+                    <div class="pt-campo" data-campo="complemento" data-campo-extra="true">
+                        <label class="rotulo" for="complemento">Complemento</label>
+                        <input id="complemento" name="complemento" class="corpo">
+                        <p hidden></p>
+                    </div>
+
+                    <fieldset id="seletor-pagamento">
+                        <legend class="rotulo">Forma de pagamento</legend>
+                        <label>
+                            <input type="radio" name="pagamento" value="Pix" checked>
+                            Pix
+                        </label>
+                        <label>
+                            <input type="radio" name="pagamento" value="Dinheiro">
+                            Dinheiro
+                        </label>
+                        <label>
+                            <input type="radio" name="pagamento" value="Cartão">
+                            Cartão
+                        </label>
+                    </fieldset>
+
+                    <p id="rotulo-cartao">Cartão na entrega</p>
+
+                    <div class="pt-campo">
+                        <label class="rotulo" for="obs">Observações</label>
+                        <textarea id="obs" name="obs" class="corpo" rows="3"></textarea>
+                    </div>
+                </form>
+            </div>
+        </section>
+    </main>
+
+    <div id="moldura-rodape"></div>
+</div>
+
+<dialog id="dialogo-combo" aria-labelledby="dialogo-titulo"></dialog>
+
+<script src="js/api.js"></script>
+<script src="js/comum.js"></script>
+<script src="js/cardapio.js"></script>
+
+</body>
+</html>
+```

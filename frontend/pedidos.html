@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pedidos | FazPedido</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="pt-raiz">
+  <div id="moldura-nav"></div>
+
+  <main>
+    <section class="pt-secao pt-secao--pagina pt-pagina-vazia">
+      <div class="pt-grade">
+        <div class="pt-secao__cab">
+          <div>
+            <p class="pt-olho">Só para a loja</p>
+            <h2 class="titulo-1">Gestão de pedidos</h2>
+            <p class="corpo">Aceite ou cancele os pedidos recebidos. A lista atualiza sozinha a cada 20 segundos.</p>
+          </div>
+          <div class="pt-filtro" id="filtros" role="group" aria-label="Filtrar por situação">
+            <button type="button" class="rotulo" data-situacao="aguardando aceite" aria-pressed="true">Aguardando aceite</button>
+            <button type="button" class="rotulo" data-situacao="aceito" aria-pressed="false">Aceitos</button>
+            <button type="button" class="rotulo" data-situacao="cancelado" aria-pressed="false">Cancelados</button>
+            <button type="button" class="rotulo" data-situacao="" aria-pressed="false">Todos</button>
+          </div>
+        </div>
+        <div id="lista" style="display:contents" aria-live="polite"></div>
+      </div>
+    </section>
+  </main>
+
+  <div id="moldura-rodape"></div>
+</div>
+
+<script src="js/api.js"></script>
+<script src="js/comum.js"></script>
+<script src="js/pedidos.js"></script>
+</body>
+</html>

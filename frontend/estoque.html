@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Estoque | FazPedido</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="pt-raiz">
+  <div id="moldura-nav"></div>
+
+  <main>
+    <section class="pt-secao pt-secao--pagina pt-pagina-vazia">
+      <div class="pt-grade">
+        <div class="pt-secao__cab">
+          <div>
+            <p class="pt-olho">03 / Disponibilidade</p>
+            <h2 class="titulo-1">Estoque</h2>
+            <p class="corpo">O que ainda dá para vender hoje. Pacote esgotado sai do cardápio.</p>
+          </div>
+          <span class="pt-etiqueta selo">Só para a loja</span>
+        </div>
+
+        <div class="pt-metricas" id="metricas" hidden></div>
+        <form class="pt-estoque-form" id="form-entrada" hidden novalidate>
+          <div class="pt-campo">
+            <label class="rotulo" for="entrada-pacote">Pacote que entrou</label>
+            <select id="entrada-pacote" class="corpo"></select>
+          </div>
+          <div class="pt-campo pt-campo--curto">
+            <label class="rotulo" for="entrada-qtd">Quantidade</label>
+            <input id="entrada-qtd" class="corpo" type="number" min="1" step="1" inputmode="numeric">
+          </div>
+          <div class="pt-campo">
+            <label class="rotulo" for="entrada-motivo">Motivo <span class="corpo-sm">(opcional)</span></label>
+            <input id="entrada-motivo" class="corpo" placeholder="Produção do dia">
+          </div>
+          <button type="submit" class="pt-botao rotulo pt-botao--bordo" id="btn-entrada">Registrar entrada</button>
+          <p class="pt-erro" id="erro-entrada" role="alert"></p>
+        </form>
+        <div class="pt-estoque__tabela" id="tabela" aria-live="polite" style="grid-column:1/-1"></div>
+        <div class="pt-estoque__tabela" id="tabela-fritura" style="grid-column:1/-1"></div>
+        <p class="pt-nota-pequena" id="nota-estoque" hidden>Os botões − e + da coluna Disponível fazem um ajuste manual de 1 pacote e ficam registrados no histórico. "Abrir pacote" converte 1 pacote fechado em unidades para fritura e não pode ser desfeito.</p>
+      </div>
+    </section>
+  </main>
+
+  <div id="moldura-rodape"></div>
+</div>
+
+<script src="js/api.js"></script>
+<script src="js/comum.js"></script>
+<script src="js/estoque.js"></script>
+</body>
+</html>
