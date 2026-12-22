@@ -1,4 +1,4 @@
-"""Script único para preparar o ambiente e iniciar a API do Faz Pedido.
+"""Script único para preparar o ambiente e iniciar a API e o Frontend do PedeTasty.
 
 Ideal para quem acabou de dar `git clone`:
     python rodar_api.py
@@ -8,7 +8,7 @@ Ele automaticamente:
 2. Instala as dependências necessárias da API;
 3. Cria o arquivo `.env` de forma interativa (se ainda não existir);
 4. Cria o banco e as tabelas no MySQL usando `docs/estrutura-banco.sql`
-   (e oferece cadastrar um cardápio inicial de exemplo se estiver vazio);
+(e oferece cadastrar um cardápio inicial de exemplo se estiver vazio);
 5. Sobe o servidor FastAPI com Uvicorn.
 """
 
@@ -157,7 +157,8 @@ def iniciar_servidor(
     reload: bool,
 ) -> int:
     print("\n" + "=" * 56)
-    print("Faz Pedido API iniciando!")
+    print("PedeTasty API + Frontend iniciando!")
+    print(f"  Frontend (PedeTasty):   http://{host}:{port}/app")
     print(f"  Swagger (testar rotas): http://{host}:{port}/docs")
     print(f"  Saúde / banco:          http://{host}:{port}/api/saude")
     print("  Pressione CTRL+C para encerrar.")
@@ -185,7 +186,7 @@ def iniciar_servidor(
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
-        description="Prepara ambiente, banco MySQL e inicia a API Faz Pedido."
+        description="Prepara ambiente, banco MySQL e inicia o servidor PedeTasty (API + Frontend)."
     )
     parser.add_argument("--host", default="127.0.0.1", help="Host do servidor (padrão: 127.0.0.1).")
     parser.add_argument("--port", type=int, default=8000, help="Porta do servidor (padrão: 8000).")

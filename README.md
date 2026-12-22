@@ -1,6 +1,25 @@
-# Faz Pedido
+# PedeTasty
 
-Sistema de pedidos e controle de estoque (salgados em pacotes, combos e venda individual) com API REST em **FastAPI** e persistência em **MySQL**.
+Sistema de cardápio, pedidos e controle de estoque (salgados em pacotes, combos montáveis e venda individual) com API REST em **FastAPI**, interface web em `frontend/` e persistência em **MySQL**.
+
+> **Nota sobre o nome do projeto:** a marca do sistema e da interface passou a se chamar **PedeTasty**. Para manter compatibilidade com quem já clonou o projeto e já possui `.env` e banco configurados, o nome do repositório (`Faz_pedido`) e o nome padrão do banco MySQL (`faz_pedido`) foram preservados intactos.
+
+---
+
+## Demo Interativa (teste rápido sem instalar nada)
+
+Quer testar o fluxo completo do **PedeTasty** sem precisar configurar Python ou MySQL?
+
+- **Online (GitHub Pages):** **[Abrir Demo do PedeTasty](https://thiagosantosriosaude-web.github.io/Faz_pedido/demo/)**
+  *(Para ativar o link no GitHub: **Settings → Pages → Build and deployment → Source: Deploy from a branch → Branch `main` / `/ (root)`**.)*
+- **Localmente:** basta abrir o arquivo [`demo/index.html`](demo/index.html) direto no navegador.
+
+A demo usa a **mesma interface real** de `frontend/` com dados mockados em memória (`demo/mock-api.js`) e permite testar o ciclo completo:
+1. Montar um pedido no **Cardápio** (pacotes e combos com escolha de sabores) e enviá-lo.
+2. Abrir **Loja / Estoque** (já há um pedido pendente de exemplo + botão **`+ Simular pedido chegando`**).
+3. **Aceitar** (baixa física no estoque) ou **Recusar** (libera a reserva imediatamente), testar **Entrada**, **Ajuste manual**, **Abrir pacote para fritura** e **Reiniciar demo** quando quiser.
+
+> **Importante:** apenas a pasta `demo/` usa dados mockados. A pasta `frontend/` é 100% conectada à API FastAPI + MySQL real.
 
 ---
 
@@ -39,14 +58,38 @@ O script `rodar_api.py` faz tudo automaticamente:
 5. Inicia o servidor FastAPI.
 
 Quando subir, abra no navegador:
+- **Sistema Web (PedeTasty — Cliente + Área da Loja):** http://127.0.0.1:8000/app
 - **Testar todas as rotas (Swagger UI):** http://127.0.0.1:8000/docs
 - **Confirmar se o banco conectou:** http://127.0.0.1:8000/api/saude
 
-> Nas próximas vezes, é só rodar `python rodar_api.py` de novo que a API sobe direto em segundos, sem perguntar nada.
+> Nas próximas vezes, é só rodar `python rodar_api.py` de novo que o servidor (API + Frontend) sobe direto em segundos, sem perguntar nada.
 
 ---
 
-## Para quem está fazendo o Frontend
+## Interface Web (`frontend/`)
+
+O frontend em `frontend/` foi feito em **HTML, CSS e JavaScript puro** (sem Node/build, com fontes e fotos locais em `frontend/assets/`), funcionando em qualquer máquina de três formas:
+1. **Direto pelo FastAPI (recomendado):** rode `python rodar_api.py` e abra `http://127.0.0.1:8000/app`.
+2. **Live Server / servidor estático:** abra `frontend/index.html` com a API ligada em `http://127.0.0.1:8000`.
+3. **Outra porta ou máquina na rede:** clique em *Configurar URL da API* no rodapé ou passe `?api=http://IP:PORTA` na URL.
+
+### O que já está integrado com dados reais
+- **Visão do Cliente:** Cardápio com pacotes e estoque em tempo real, montador interativo de combos (escolhendo sabores `para_fritura`) e envio de pedidos com reserva automática.
+- **Visão Interna (`Loja / Estoque`):** Fila de pedidos (`Aguardando aceite` → **Aceitar** com baixa física ou **Recusar** liberando reserva, além de cancelamento com devolução de pedidos aceitos), painel completo de estoque (**Pacotes fechados**, **Unidades para fritura** e **Histórico de movimentações**) e ações de **Entrada**, **Ajuste manual** e **Abrir pacote para fritura**.
+
+---
+
+### Popular cardápio completo de demonstração no MySQL (opcional)
+
+Se quiser preencher seu MySQL atual com todos os salgados fritos, assados, bebidas e combos (com todas as fotos de `frontend/assets/` aparecendo no cardápio real), sem apagar pedidos ou itens já salvos:
+
+```powershell
+.venv\Scripts\python.exe -m api.popular_cardapio_completo
+```
+
+---
+
+## Para quem está integrando com a API
 
 A API roda em `http://127.0.0.1:8000` e já está com **CORS liberado** (`*` por padrão, configurável via `CORS_ORIGINS`), pronta para usar com `fetch()`:
 
@@ -118,6 +161,7 @@ Para rodar toda a suíte de testes (regras de domínio, conexão MySQL, persist�
 - `services/` — Regras de negócio de cardápio, estoque e pedidos
 - `repositorios/` — Conexão (`banco.py`) e persistência transacional no MySQL (`repositorio_mysql.py`)
 - `docs/` — Script SQL (`estrutura-banco.sql`) e contrato de integração para o frontend (`api-contrato.md`)
-- `frontend/` — Interface web que consome a API
+- `frontend/` — Interface web real (PedeTasty) que consome a API FastAPI + MySQL
+- `demo/` — Demonstração interativa com dados mockados em memória (sem precisar de backend)
 - `tests/` — Testes automatizados
 - `rodar_api.py` — Script único de setup e inicialização da API

@@ -1,16 +1,18 @@
-"""API REST em FastAPI do sistema Faz Pedido.
+"""API REST em FastAPI do sistema PedeTasty (repositório Faz Pedido).
 
 Execução local:
     uvicorn api.main:app --reload
 """
 
 import os
+from pathlib import Path
 from typing import Annotated
 
 import mysql.connector
-from fastapi import Body, Depends, FastAPI, Path, Query, Request, status
+from fastapi import Body, Depends, FastAPI, Path as ApiPath, Query, Request, status
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+from fastapi.staticfiles import StaticFiles
 
 from api.schemas import (
     AbrirPacoteCreate,
@@ -55,9 +57,9 @@ def obter_repositorio() -> RepositorioMySQL:
 RepositorioDep = Annotated[RepositorioMySQL, Depends(obter_repositorio)]
 
 app = FastAPI(
-    title="Faz Pedido API",
+    title="PedeTasty API",
     description=(
-        "API REST para consulta de cardápio e preços, registro e gestão de pedidos "
+        "API REST do PedeTasty para consulta de cardápio e preços, registro e gestão de pedidos "
         "(envio com reserva, aceite e cancelamento) e controle de estoque com "
         "persistência em MySQL."
     ),
@@ -72,6 +74,14 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+PASTA_FRONTEND = Path(__file__).resolve().parents[1] / "frontend"
+if PASTA_FRONTEND.is_dir():
+    app.mount(
+        "/app",
+        StaticFiles(directory=str(PASTA_FRONTEND), html=True),
+        name="frontend",
+    )
 
 
 # ======================= TRATAMENTO DE ERROS ======================
@@ -129,7 +139,8 @@ async def tratar_erro_mysql(
 @app.get("/", include_in_schema=False)
 def raiz():
     return {
-        "mensagem": "Faz Pedido API está no ar.",
+        "mensagem": "PedeTasty API está no ar.",
+        "frontend": "/app",
         "documentacao_interativa": "/docs",
         "redoc": "/redoc",
         "saude": "/api/saude",
@@ -341,7 +352,7 @@ def listar_pedidos(
 )
 def consultar_pedido(
     repositorio: RepositorioDep,
-    id: int = Path(..., gt=0, description="ID do pedido."),
+    id: int = ApiPath(..., gt=0, description="ID do pedido."),
 ):
     return repositorio.consultar_pedido(id)
 
@@ -358,7 +369,7 @@ def consultar_pedido(
 )
 def aceitar_pedido(
     repositorio: RepositorioDep,
-    id: int = Path(..., gt=0, description="ID do pedido a aceitar."),
+    id: int = ApiPath(..., gt=0, description="ID do pedido a aceitar."),
 ):
     return repositorio.aceitar_pedido(id)
 
@@ -376,7 +387,7 @@ def aceitar_pedido(
 )
 def cancelar_pedido(
     repositorio: RepositorioDep,
-    id: Annotated[int, Path(gt=0, description="ID do pedido a cancelar.")],
+    id: Annotated[int, ApiPath(gt=0, description="ID do pedido a cancelar.")],
     dados: Annotated[CancelarPedidoRequest | None, Body()] = None,
 ):
     return repositorio.cancelar_pedido(
