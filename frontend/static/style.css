@@ -1,0 +1,184 @@
+
+/* CONFIGURAÇÕES GERAIS */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background-color: #fff8f0;
+    color: #333;
+}
+
+
+/* CABEÇALHO */
+
+header {
+    background-color: #e85d04;
+    color: white;
+    padding: 25px 7%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 20px;
+}
+
+.logo h1 {
+    font-size: 30px;
+    margin-bottom: 5px;
+}
+
+.logo p {
+    font-size: 14px;
+}
+
+nav {
+    display: flex;
+    gap: 25px;
+    flex-wrap: wrap;
+}
+
+nav a {
+    color: white;
+    text-decoration: none;
+    font-weight: bold;
+    transition: 0.3s;
+}
+
+nav a:hover {
+    color: #ffe0b2;
+}
+
+
+/* BANNER PRINCIPAL */
+
+.banner {
+    background: linear-gradient(120deg, #9d0208, #e85d04);
+    color: white;
+    padding: 100px 7%;
+    text-align: center;
+}
+
+.banner-conteudo {
+    max-width: 750px;
+    margin: auto;
+}
+
+.banner h2 {
+    font-size: 42px;
+    margin-bottom: 20px;
+}
+
+.banner p {
+    font-size: 18px;
+    line-height: 1.6;
+    margin-bottom: 30px;
+}
+
+.botao {
+    display: inline-block;
+    background-color: #fff0d9;
+    color: #9d0208;
+    padding: 14px 30px;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: bold;
+    transition: 0.3s;
+}
+
+.botao:hover {
+    background-color: white;
+    transform: translateY(-3px);
+}
+
+
+/* PRODUTOS EM DESTAQUE */
+
+.destaques {
+    padding: 70px 7%;
+    text-align: center;
+}
+
+.destaques h2 {
+    color: #9d0208;
+    font-size: 32px;
+    margin-bottom: 12px;
+}
+
+.destaques > p {
+    color: #666;
+    margin-bottom: 35px;
+}
+
+.produtos-container {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 25px;
+}
+
+.produto {
+    background-color: white;
+    padding: 30px 20px;
+    border-radius: 12px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+    transition: 0.3s;
+}
+
+.produto:hover {
+    transform: translateY(-5px);
+}
+
+.produto-imagem {
+    font-size: 55px;
+    margin-bottom: 15px;
+}
+
+.produto h3 {
+    color: #e85d04;
+    margin-bottom: 10px;
+}
+
+.produto p {
+    color: #666;
+    line-height: 1.5;
+}
+
+
+/* RODAPÉ */
+
+footer {
+    background-color: #4a1c0a;
+    color: white;
+    text-align: center;
+    padding: 25px;
+    line-height: 1.8;
+}
+
+
+/* RESPONSIVIDADE */
+
+@media (max-width: 600px) {
+
+    header {
+        flex-direction: column;
+        text-align: center;
+    }
+
+    nav {
+        justify-content: center;
+        gap: 15px;
+    }
+
+    .banner {
+        padding: 70px 20px;
+    }
+
+    .banner h2 {
+        font-size: 30px;
+    }
+
+}
