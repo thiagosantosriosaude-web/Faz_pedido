@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PedeTasty — Cardápio, Pedidos e Gestão da Loja</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="pt-nav">
+    <div class="pt-nav__dentro">
+      <a class="pt-nav__marca" href="#inicio" data-acao="ir-inicio">
+        PedeTasty
+      </a>
+
+      <nav aria-label="Navegação principal">
+        <button type="button" class="pt-nav__link is-ativo" data-nav="cardapio" aria-current="page">
+          Cardápio
+        </button>
+        <button type="button" class="pt-nav__link" data-nav="pedido">
+          Pedido
+        </button>
+        <button type="button" class="pt-nav__link" data-nav="loja">
+          Loja / Estoque
+          <span class="pt-nav__badge" id="nav-badge-pendentes" hidden>0</span>
+        </button>
+      </nav>
+
+      <div class="pt-nav__acoes">
+        <button type="button" class="pt-botao pt-botao--laranja pt-botao--sm" id="btn-nav-cta">
+          Pedir agora
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Aviso automático caso a API ou o MySQL estejam indisponíveis -->
+  <div class="pt-banner-api" id="banner-api" role="alert" hidden>
+    <div class="pt-banner-api__dentro">
+      <p class="pt-banner-api__texto" id="banner-api-texto">
+        Não foi possível conectar à API PedeTasty.
+      </p>
+      <div class="pt-banner-api__acoes">
+        <button type="button" class="pt-botao pt-botao--laranja pt-botao--xs" id="btn-reconectar">
+          Tentar novamente
+        </button>
+        <button type="button" class="pt-botao pt-botao--claro pt-botao--xs" id="btn-config-api-banner">
+          Alterar URL da API
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== VISÃO DO CLIENTE ===================== -->
+  <div id="visao-cliente">
+    <main>
+      <section class="pt-hero" id="inicio">
+        <div class="pt-grade">
+          <div class="pt-hero__texto">
+            <p class="pt-hero__abertura">Da nossa cozinha para sua mesa</p>
+            <h1>Bateu a fome? <em>PedeTasty.</em></h1>
+            <p class="corpo-lg">
+              Salgados artesanais em pacotes fechados e combos montados com os seus sabores favoritos. Do lanche à festa, peça sem complicação.
+            </p>
+            <div class="pt-hero__acoes">
+              <button type="button" class="pt-botao pt-botao--laranja pt-botao--lg" data-acao="ir-cardapio">
+                Ver cardápio
+              </button>
+              <button type="button" class="pt-botao pt-botao--claro pt-botao--lg" data-acao="ir-pedido">
+                Fazer pedido
+              </button>
+            </div>
+          </div>
+
+          <div class="pt-hero__foto-wrap">
+            <img
+              class="pt-hero__foto"
+              src="assets/hero.jpg"
+              alt="Travessa de salgados artesanais PedeTasty com coxinhas, kibes, empadas e bolinhas de queijo"
+            >
+          </div>
+        </div>
+      </section>
+
+      <section class="pt-passos" aria-label="Como funciona">
+        <div class="pt-grade">
+          <div class="pt-passos__titulo">
+            <p class="pt-olho">Do forno à sua mesa</p>
+            <h2>Como funciona</h2>
+          </div>
+          <ol>
+            <li>
+              <span aria-hidden="true">01</span>
+              <div>
+                <h3>Escolha pacotes ou combos</h3>
+                <p>Veja o estoque real e monte combos com os sabores disponíveis.</p>
+              </div>
+            </li>
+            <li>
+              <span aria-hidden="true">02</span>
+              <div>
+                <h3>Combine entrega ou retirada</h3>
+                <p>Informe seus dados e envie o pedido com reserva automática.</p>
+              </div>
+            </li>
+            <li>
+              <span aria-hidden="true">03</span>
+              <div>
+                <h3>A loja confirma e prepara</h3>
+                <p>Assim que aceito, seus salgados saem quentinhos para você.</p>
+              </div>
+            </li>
+          </ol>
+        </div>
+      </section>
+
+      <section class="pt-secao" id="cardapio">
+        <div class="pt-grade">
+          <div class="pt-secao__cab">
+            <div>
+              <p class="pt-olho">01 / Escolha seus favoritos</p>
+              <h2 class="titulo-1">Cardápio</h2>
+              <p class="corpo">Pacotes prontos e combos montados na hora, com disponibilidade em tempo real.</p>
+            </div>
+            <div class="pt-filtro" id="filtros-cardapio" role="group" aria-label="Filtrar cardápio"></div>
+          </div>
+
+          <div id="aviso-cardapio" class="pt-aviso" hidden></div>
+          <div id="grid-cardapio" style="display: contents;"></div>
+        </div>
+      </section>
+
+      <section class="pt-secao pt-secao--creme" id="pedido">
+        <div class="pt-grade">
+          <div class="pt-secao__cab">
+            <div>
+              <p class="pt-olho">02 / Do seu jeito</p>
+              <h2 class="titulo-1">Seu pedido</h2>
+              <p class="corpo">Escolha como receber e confira os detalhes antes de enviar para a loja.</p>
+            </div>
+          </div>
+
+          <form class="pt-pedido__form" id="form-pedido" novalidate>
+            <fieldset class="pt-seletor">
+              <legend class="rotulo">Como você quer receber?</legend>
+              <div class="pt-seletor__trilho" id="seletor-modo">
+                <label class="is-ativo">
+                  <input type="radio" name="modo" value="entrega" checked>
+                  <span class="pt-seletor__marca" aria-hidden="true"></span>
+                  <span>
+                    <span class="rotulo">Entrega</span>
+                    <span class="corpo-sm">A combinar / sem taxa no sistema</span>
+                  </span>
+                </label>
+                <label>
+                  <input type="radio" name="modo" value="retirada">
+                  <span class="pt-seletor__marca" aria-hidden="true"></span>
+                  <span>
+                    <span class="rotulo">Retirada</span>
+                    <span class="corpo-sm">Na loja, sem taxa</span>
+                  </span>
+                </label>
+              </div>
+            </fieldset>
+
+            <div class="pt-campos">
+              <div class="pt-campo" data-campo="nome">
+                <label class="rotulo" for="campo-nome">Nome</label>
+                <input id="campo-nome" name="nome" type="text" autocomplete="name" placeholder="Como devemos te chamar?">
+                <p class="pt-campo__erro" id="erro-nome"></p>
+              </div>
+
+              <div class="pt-campo" data-campo="telefone">
+                <label class="rotulo" for="campo-telefone">Telefone (WhatsApp)</label>
+                <input id="campo-telefone" name="telefone" type="tel" autocomplete="tel" placeholder="(00) 00000-0000">
+                <p class="pt-campo__erro" id="erro-telefone"></p>
+              </div>
+
+              <div class="pt-campo" data-campo="rua" data-entrega-only>
+                <label class="rotulo" for="campo-rua">Rua e número</label>
+                <input id="campo-rua" name="rua" type="text" autocomplete="street-address" placeholder="Ex.: Rua das Flores, 120">
+                <p class="pt-campo__erro" id="erro-rua"></p>
+              </div>
+
+              <div class="pt-campo" data-campo="bairro" data-entrega-only>
+                <label class="rotulo" for="campo-bairro">Bairro</label>
+                <input id="campo-bairro" name="bairro" type="text" placeholder="Ex.: Centro">
+                <p class="pt-campo__erro" id="erro-bairro"></p>
+              </div>
+
+              <div class="pt-campo pt-campo--largo" data-campo="complemento" data-entrega-only>
+                <label class="rotulo" for="campo-complemento">
+                  Complemento ou ponto de referência <span class="corpo-sm">(opcional)</span>
+                </label>
+                <input id="campo-complemento" name="complemento" type="text" placeholder="Apartamento, bloco, portão...">
+              </div>
+            </div>
+
+            <fieldset class="pt-seletor pt-pagamento">
+              <legend class="rotulo">Pagamento</legend>
+              <div id="seletor-pagamento">
+                <label class="is-ativo">
+                  <input type="radio" name="pagamento" value="pix" checked>
+                  <span class="pt-seletor__marca" aria-hidden="true"></span>
+                  <span class="rotulo">Pix</span>
+                </label>
+                <label>
+                  <input type="radio" name="pagamento" value="cartao">
+                  <span class="pt-seletor__marca" aria-hidden="true"></span>
+                  <span class="rotulo" id="rotulo-cartao">Cartão na entrega</span>
+                </label>
+                <label>
+                  <input type="radio" name="pagamento" value="dinheiro">
+                  <span class="pt-seletor__marca" aria-hidden="true"></span>
+                  <span class="rotulo">Dinheiro</span>
+                </label>
+              </div>
+            </fieldset>
+
+            <div class="pt-campos">
+              <div class="pt-campo pt-campo--largo" data-campo="obs">
+                <label class="rotulo" for="campo-obs">
+                  Observações <span class="corpo-sm">(opcional)</span>
+                </label>
+                <textarea id="campo-obs" name="obs" rows="2" placeholder="Sem pimenta, bem sequinho, troco para R$ 100..."></textarea>
+              </div>
+            </div>
+          </form>
+
+          <div class="pt-pedido__painel" id="resumo-pedido"></div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="pt-rodape">
+      <div class="pt-rodape__dentro">
+        <div>
+          <p class="pt-rodape__marca">PedeTasty</p>
+          <p class="pt-rodape__slogan">Salgados artesanais feitos para compartilhar, do lanche à festa.</p>
+          <div class="pt-rodape__links">
+            <button type="button" id="btn-rodape-loja">Abrir Área da Loja</button>
+            <button type="button" id="btn-config-api-rodape">Configurar URL da API</button>
+            <a id="link-swagger" href="http://127.0.0.1:8000/docs" target="_blank" rel="noopener">Documentação da API (Swagger)</a>
+          </div>
+        </div>
+        <dl>
+          <div>
+            <dt>Atendimento</dt>
+            <dd>Terça a domingo, das 11h às 21h</dd>
+          </div>
+          <div>
+            <dt>Entrega e retirada</dt>
+            <dd>Retirada na loja ou entrega combinada via WhatsApp</dd>
+          </div>
+          <div>
+            <dt>API conectada</dt>
+            <dd id="rodape-api-url" class="pt-num">http://127.0.0.1:8000</dd>
+          </div>
+        </dl>
+      </div>
+    </footer>
+  </div>
+
+  <!-- ===================== VISÃO INTERNA DA LOJA ===================== -->
+  <div id="visao-loja" hidden>
+    <div class="pt-loja-topo">
+      <div class="pt-grade">
+        <div class="pt-loja-topo__linha">
+          <div>
+            <p class="pt-olho">Operação interna</p>
+            <h1 class="titulo-1">Loja &amp; Estoque</h1>
+            <p class="corpo">Aceite ou recuse pedidos pendentes e acompanhe reservas, pacotes fechados e unidades para fritura em tempo real.</p>
+          </div>
+          <div class="pt-loja-topo__status">
+            <span class="pt-selo selo pt-selo--neutro" id="badge-saude-loja">Verificando API...</span>
+            <span class="pt-etiqueta selo">Só para a loja</span>
+            <button type="button" class="pt-botao pt-botao--contorno pt-botao--sm" id="btn-atualizar-loja">
+              Atualizar
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <main>
+      <!-- BLOCO 1: PEDIDOS DA LOJA -->
+      <section class="pt-secao pt-secao--compacta" id="loja-pedidos">
+        <div class="pt-grade">
+          <div class="pt-secao__cab">
+            <div>
+              <p class="pt-olho">01 / Fila de confirmação</p>
+              <h2 class="titulo-2" style="color: var(--bordo); margin-top: 6px;">Pedidos da loja</h2>
+              <p class="corpo-sm" style="color: var(--carvao-suave); margin-top: 4px;">
+                Novos pedidos reservam o estoque automaticamente. Ao aceitar, o saldo físico é descontado; ao recusar, a reserva é liberada.
+              </p>
+            </div>
+            <div class="pt-filtro" id="filtros-pedidos" role="group" aria-label="Filtrar pedidos por situação"></div>
+          </div>
+
+          <div class="pt-pedidos-painel" id="lista-pedidos-loja"></div>
+        </div>
+      </section>
+
+      <!-- BLOCO 2: ESTOQUE EM TEMPO REAL -->
+      <section class="pt-secao pt-secao--creme pt-secao--compacta" id="loja-estoque">
+        <div class="pt-grade">
+          <div class="pt-secao__cab">
+            <div>
+              <p class="pt-olho">02 / Disponibilidade em tempo real</p>
+              <h2 class="titulo-2" style="color: var(--bordo); margin-top: 6px;">Estoque</h2>
+              <p class="corpo-sm" style="color: var(--carvao-suave); margin-top: 4px;">
+                Controle completo de saldo físico, reservas ativas, entrada de pacotes, ajustes e abertura para fritura.
+              </p>
+            </div>
+            <div class="pt-estoque-acoes-globais">
+              <button type="button" class="pt-botao pt-botao--primario pt-botao--sm" id="btn-nova-entrada">
+                + Entrada de pacotes
+              </button>
+              <button type="button" class="pt-botao pt-botao--contorno pt-botao--sm" id="btn-novo-ajuste">
+                Ajuste manual
+              </button>
+            </div>
+          </div>
+
+          <div class="pt-metricas" id="metricas-estoque"></div>
+
+          <div class="pt-estoque-barra">
+            <div class="pt-filtro" id="abas-estoque" role="group" aria-label="Visualização do estoque">
+              <button type="button" class="rotulo" data-aba-estoque="pacotes" aria-pressed="true">Pacotes fechados</button>
+              <button type="button" class="rotulo" data-aba-estoque="unidades" aria-pressed="false">Unidades para fritura</button>
+              <button type="button" class="rotulo" data-aba-estoque="movimentacoes" aria-pressed="false">Histórico de movimentações</button>
+            </div>
+          </div>
+
+          <div id="conteudo-estoque"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ===================== MODAL GENÉRICO ===================== -->
+  <div class="pt-modal-backdrop" id="modal-backdrop" hidden>
+    <div class="pt-modal" role="dialog" aria-modal="true" aria-labelledby="modal-titulo">
+      <div class="pt-modal__cab">
+        <div>
+          <h3 id="modal-titulo"></h3>
+          <p id="modal-subtitulo"></p>
+        </div>
+        <button type="button" class="pt-modal__fechar" id="modal-fechar" aria-label="Fechar">×</button>
+      </div>
+      <div class="pt-modal__corpo" id="modal-corpo"></div>
+      <div class="pt-modal__rodape" id="modal-rodape"></div>
+    </div>
+  </div>
+
+  <!-- ===================== TOASTS ===================== -->
+  <div class="pt-toasts" id="toasts" aria-live="polite" aria-atomic="true"></div>
+
+  <script defer src="api.js"></script>
+  <script defer src="app.js"></script>
+</body>
+</html>

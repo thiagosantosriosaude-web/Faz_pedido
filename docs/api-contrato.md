@@ -1,6 +1,6 @@
-# Contrato da API — Faz Pedido
+# Contrato da API — PedeTasty
 
-Documentação prática para integração do **Frontend** com a API FastAPI.
+Documentação prática para integração do **Frontend** (`frontend/`) com a API FastAPI (repositório `Faz_pedido` / banco `faz_pedido`).
 
 ## Como executar localmente
 

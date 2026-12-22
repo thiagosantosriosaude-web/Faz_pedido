@@ -1,0 +1,49 @@
+/* Barra discreta exclusiva da versão Demo (dados mockados em memória) */
+.pt-demo-bar {
+  background: var(--marfim);
+  color: var(--carvao);
+  border-bottom: 3px solid var(--laranja);
+}
+
+.pt-demo-bar__dentro {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 20px;
+  max-width: var(--grade-maximo);
+  margin-inline: auto;
+  padding: 10px var(--grade-margem);
+}
+
+.pt-demo-bar__info {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  font-size: 13px;
+  color: var(--carvao-suave);
+}
+
+.pt-demo-bar__tag {
+  padding: 4px 10px;
+  border-radius: var(--raio-total);
+  background: var(--laranja-claro);
+  color: var(--terracota-escuro);
+  font: 700 12px/1.15 var(--font-titulo);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.pt-demo-bar__acoes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+@media (max-width: 720px) {
+  .pt-demo-bar__dentro {
+    padding-block: 10px;
+  }
+}
